@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python3
 # -*- coding: UTF-8 -*-
 __author__ = 'Roberto Valle'
 __email__ = 'roberto.valle@upm.es'
@@ -6,12 +6,10 @@ __email__ = 'roberto.valle@upm.es'
 import abc
 
 
-class Component(object):
+class Component(metaclass=abc.ABCMeta):
     """
     Declare the interface for detection, segmentation and recognition algorithms, as appropriate.
     """
-    __metaclass__ = abc.ABCMeta
-
     def __init__(self, part):
         self._part = part
 
