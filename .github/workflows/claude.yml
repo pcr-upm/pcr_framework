@@ -38,4 +38,7 @@ jobs:
           anthropic_federation_rule_id: ${{ secrets.ANTHROPIC_FEDERATION_RULE_ID }}
           anthropic_organization_id: ${{ secrets.ANTHROPIC_ORGANIZATION_ID }}
           claude_args: |
-            --max-turns 20
+            --model haiku
+            --effort low
+            --max-turns 15
+            --max-budget-usd 0.50

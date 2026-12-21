@@ -63,7 +63,6 @@ class Regressors(Enum):
     KAZEMI14_LANDMARKS = 'kazemi14_landmarks'
     DAD22_LANDMARKS = 'dad22_landmarks'
     ICITS24_LANDMARKS = 'icits24_landmarks'
-    WDANN_LANDMARKS = 'wdann_landmarks'
     OPENPOSE_LANDMARKS = 'openpose_landmarks'
     PAMI20_RECONSTRUCTION = 'pami20_reconstruction'
     EFFICIENTNET21_RECONSTRUCTION = 'efficientnet21_reconstruction'
@@ -77,7 +76,6 @@ class Classifiers(Enum):
     RESNET15_RECOGNITION = 'resnet15_recognition'
     CVPRW26_RECOGNITION = 'cvprw26_recognition'
     ECCVW26_RECOGNITION = 'eccvw26_recognition'
-    BMVC26_RECOGNITION = 'bmvc26_recognition'
     KIMOI26_RECOGNITION = 'kimoi26_recognition'
     FSFM25_RECOGNITION = 'fsfm25_recognition'
     ECCV26_TAD = 'eccv26_tad'
@@ -89,3 +87,4 @@ class Generators(Enum):
     Different image generation algorithms.
     """
     CONTROLNET23_GENERATION = 'controlnet23_generation'
+    BMVC26_RECOGNITION = 'bmvc26_recognition'
