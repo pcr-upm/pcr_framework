@@ -38,7 +38,8 @@ jobs:
           anthropic_federation_rule_id: ${{ secrets.ANTHROPIC_FEDERATION_RULE_ID }}
           anthropic_organization_id: ${{ secrets.ANTHROPIC_ORGANIZATION_ID }}
           claude_args: |
-            --model haiku
-            --effort low
-            --max-turns 15
-            --max-budget-usd 0.50
+            --model sonnet
+            --effort medium
+            --max-turns 30
+            --max-budget-usd 2.00
+            --allowedTools "Bash(python *),Bash(python3 *),Bash(pytest *),Bash(git *),Bash(grep *),Bash(find *),Bash(git submodule *),Edit,Read,Write,Glob,Grep"
