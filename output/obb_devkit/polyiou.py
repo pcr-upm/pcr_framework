@@ -5,8 +5,8 @@
 # the SWIG interface file instead.
 
 from sys import version_info as _swig_python_version_info
-if _swig_python_version_info < (2, 7, 0):
-    raise RuntimeError("Python 2.7 or later required")
+if _swig_python_version_info < (3, 8, 0):
+    raise RuntimeError("Python 3.8 or later required")
 
 # Import the low-level C/C++ module
 if __package__ or "." in __name__:
@@ -61,7 +61,7 @@ class _SwigNonDynamicMeta(type):
     __setattr__ = _swig_setattr_nondynamic_class_variable(type.__setattr__)
 
 
-class SwigPyIterator(object):
+class SwigPyIterator:
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
     def __init__(self, *args, **kwargs):
@@ -122,7 +122,7 @@ class SwigPyIterator(object):
 # Register SwigPyIterator in _polyiou:
 _polyiou.SwigPyIterator_swigregister(SwigPyIterator)
 
-class VectorDouble(object):
+class VectorDouble:
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
