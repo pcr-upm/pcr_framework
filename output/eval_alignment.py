@@ -47,7 +47,7 @@ def parse_file(input_file):
     num_objs = 0
     with open(input_file) as ifs:
         lines = ifs.readlines()
-        for i in tqdm(range(len(lines)), file=sys.stdout):
+        for i in tqdm(list(range(len(lines))), file=sys.stdout):
             line = lines[i].strip()  # remove last newline
             parts = line.split(';')
             if int(parts.pop(0)) != 3:
@@ -102,7 +102,7 @@ def align_predictions(anno_mats, pred_mats, images_filter=None, tol=0.0001, max_
             mean_matrix = mean_matrix @ cv2.Rodrigues(displacement)[0]
         return mean_matrix
 
-    images_filter = range(0, len(anno_mats)) if not images_filter else images_filter
+    images_filter = list(range(0, len(anno_mats))) if not images_filter else images_filter
     deltas = np.matmul(pred_mats[images_filter], anno_mats[images_filter].transpose(0, 2, 1))
     mean_delta = _compute_mean_rotation(deltas)
     pred_mats[images_filter] = np.matmul(mean_delta.T, pred_mats[images_filter])
@@ -110,7 +110,7 @@ def align_predictions(anno_mats, pred_mats, images_filter=None, tol=0.0001, max_
 
 
 def print_headpose_metrics(err_images, anno_mats, pred_mats, images_filter=None):
-    images_filter = range(0, len(err_images)) if not images_filter else images_filter
+    images_filter = list(range(0, len(err_images))) if not images_filter else images_filter
     err_images_filter = np.array([val for key, val in enumerate(err_images) if key in images_filter])
     anno_mats_filter = np.array([val for key, val in enumerate(anno_mats) if key in images_filter])
     pred_mats_filter = np.array([val for key, val in enumerate(pred_mats) if key in images_filter])
@@ -131,8 +131,8 @@ def get_normalization(measure, annotation, database):
         datasets = [subclass().get_names() for subclass in Database.__subclasses__()]
         idx = [datasets.index(subset) for subset in datasets if database in subset]
         parts = Database.__subclasses__()[idx[0]]().get_landmarks()
-        pupil_left = np.mean([np.array(annotation['landmarks'][idx][:2]) for idx in [7, 8, 9, 10] if idx in list(itertools.chain.from_iterable(parts.values()))], axis=0)
-        pupil_right = np.mean([np.array(annotation['landmarks'][idx][:2]) for idx in [11, 12, 13, 14] if idx in list(itertools.chain.from_iterable(parts.values()))], axis=0)
+        pupil_left = np.mean([np.array(annotation['landmarks'][idx][:2]) for idx in [7, 8, 9, 10] if idx in list(itertools.chain.from_iterable(list(parts.values())))], axis=0)
+        pupil_right = np.mean([np.array(annotation['landmarks'][idx][:2]) for idx in [11, 12, 13, 14] if idx in list(itertools.chain.from_iterable(list(parts.values())))], axis=0)
         normalization = cv2.norm(pupil_left-pupil_right)
     elif Measures(measure) is Measures.CORNERS:
         # Outer corners of the eyes normalization
@@ -156,7 +156,7 @@ def get_normalization(measure, annotation, database):
 
 
 def metric_by_image(err_images, metric, percentile_threshold=98):
-    return np.array([np.mean(val, axis=0) if metric == 'mean' else np.percentile(val, percentile_threshold, axis=0) for val in err_images.values()])
+    return np.array([np.mean(val, axis=0) if metric == 'mean' else np.percentile(val, percentile_threshold, axis=0) for val in list(err_images.values())])
 
 
 def area_under_curve(base, cumulative, auc_threshold):
@@ -177,8 +177,8 @@ def failure_rate(base, cumulative, auc_threshold):
 
 
 def print_landmarks_metrics(err_images, auc_threshold, images_filter=None):
-    images_filter = range(0, len(err_images)) if not images_filter else images_filter
-    err_images_filtered = {key: val for key, val in err_images.items() if key in images_filter}
+    images_filter = list(range(0, len(err_images))) if not images_filter else images_filter
+    err_images_filtered = {key: val for key, val in list(err_images.items()) if key in images_filter}
     mean_by_image = metric_by_image(err_images_filtered, 'mean')
     print('NME: ' + str(np.mean(mean_by_image, axis=0)))
     num_imgs, base = np.histogram(mean_by_image, bins=10000)
@@ -216,8 +216,8 @@ def main():
         if bool(results):
             if state is States.POSE or state is States.ALL:
                 anno_mats, pred_mats = [], []
-                for keyname in results.keys():
-                    for identifier in results[keyname].keys():
+                for keyname in list(results.keys()):
+                    for identifier in list(results[keyname].keys()):
                         anno_matrix = results[keyname][identifier]['annotation']['pose']
                         pred_matrix = results[keyname][identifier]['prediction']['pose']
                         anno_mats.append(anno_matrix)
@@ -226,11 +226,11 @@ def main():
                 # Align predicted rotation matrices to remove systematic errors in cross data set evaluation
                 if align:
                     if database in Biwi().get_names():
-                        for mask in [range(0,431),range(431,793),range(793,1362),range(1362,2051),range(2051,2932),range(2932,3331),range(3331,4030),range(4030,4768),range(4768,5599),range(5599,6287),range(6287,6857),range(6857,7584),range(7584,8068),range(8068,8721),range(8721,9196),range(9196,9888),range(9888,10203),range(10203,10679),range(10679,11014),range(11014,11485),range(11485,11935),range(11935,12465),range(12465,12860),range(12860,13219)]:  # biwi_ann_mtcnn.txt
+                        for mask in [list(range(0,431)),list(range(431,793)),list(range(793,1362)),list(range(1362,2051)),list(range(2051,2932)),list(range(2932,3331)),list(range(3331,4030)),list(range(4030,4768)),list(range(4768,5599)),list(range(5599,6287)),list(range(6287,6857)),list(range(6857,7584)),list(range(7584,8068)),list(range(8068,8721)),list(range(8721,9196)),list(range(9196,9888)),list(range(9888,10203)),list(range(10203,10679)),list(range(10679,11014)),list(range(11014,11485)),list(range(11485,11935)),list(range(11935,12465)),list(range(12465,12860)),list(range(12860,13219))]:  # biwi_ann_mtcnn.txt
                         # for mask in [range(0,882),range(882,1367),range(1367,2112),range(2112,2668),range(2668,3063),range(3063,3697),range(3697,4239),range(4239,4731),range(4731,5303),range(5303,5801),range(5801,6533),range(6533,7277),range(7277,7942),range(7942,8444),range(8444,9170),range(9170,9681),range(9681,10335),range(10335,11281),range(11281,11850),range(11850,12580),range(12580,13377),range(13377,14149),range(14149,14763),range(14763,15677)]:  # biwi_ann_test.txt
                             pred_mats = align_predictions(anno_mats, pred_mats, images_filter=mask)
                     else:
-                        pred_mats = align_predictions(anno_mats, pred_mats, images_filter=range(len(anno_mats)))
+                        pred_mats = align_predictions(anno_mats, pred_mats, images_filter=list(range(len(anno_mats))))
                 anno_angles, pred_angles = [], []
                 for anno_matrix, pred_matrix in zip(anno_mats, pred_mats):
                     if database in AFLW2000().get_names() or database in Biwi().get_names() or database in Panoptic().get_names():
@@ -291,12 +291,12 @@ def main():
                 v_categories = ['Occluded', 'Visible']
                 v_true, v_pred = [], []
                 err_images, err_landmarks = {}, {}
-                for keyname in results.keys():
-                    for identifier in results[keyname].keys():
+                for keyname in list(results.keys()):
+                    for identifier in list(results[keyname].keys()):
                         if results[keyname][identifier]['prediction']['landmarks'] == {}:
                             continue
                         normalization = get_normalization(measure, results[keyname][identifier]['annotation'], database)
-                        for idx in results[keyname][identifier]['annotation']['landmarks'].keys():
+                        for idx in list(results[keyname][identifier]['annotation']['landmarks'].keys()):
                             if only_common and idx >= 100:
                                 continue
                             if idx not in results[keyname][identifier]['prediction']['landmarks']:
@@ -323,18 +323,18 @@ def main():
                 print_landmarks_metrics(err_images, auc_threshold)
                 if database == PTS68().get_names()[0]:  # 300w_public
                     print(' > Helen:')
-                    print_landmarks_metrics(err_images, auc_threshold, images_filter=range(0, 330))  # 330 images
+                    print_landmarks_metrics(err_images, auc_threshold, images_filter=list(range(0, 330)))  # 330 images
                     print(' > LFPW:')
-                    print_landmarks_metrics(err_images, auc_threshold, images_filter=range(330, 554))  # 224 images
+                    print_landmarks_metrics(err_images, auc_threshold, images_filter=list(range(330, 554)))  # 224 images
                     print(' > Common:')
-                    print_landmarks_metrics(err_images, auc_threshold, images_filter=range(0, 554))  # 554 images
+                    print_landmarks_metrics(err_images, auc_threshold, images_filter=list(range(0, 554)))  # 554 images
                     print(' > iBUG:')
-                    print_landmarks_metrics(err_images, auc_threshold, images_filter=range(554, 689))  # 135 images
+                    print_landmarks_metrics(err_images, auc_threshold, images_filter=list(range(554, 689)))  # 135 images
                 if database == PTS68().get_names()[1]:  # 300w_private
                     print(' > Indoor:')
-                    print_landmarks_metrics(err_images, auc_threshold, images_filter=range(0, 300))  # 300 images
+                    print_landmarks_metrics(err_images, auc_threshold, images_filter=list(range(0, 300)))  # 300 images
                     print(' > Outdoor:')
-                    print_landmarks_metrics(err_images, auc_threshold, images_filter=range(300, 600))  # 300 images
+                    print_landmarks_metrics(err_images, auc_threshold, images_filter=list(range(300, 600)))  # 300 images
                 if database in COFW().get_names():
                     cm = confusion_matrix(v_true, v_pred, labels=v_categories)
                     print('Confusion matrix:')
@@ -372,7 +372,7 @@ def main():
                     print_landmarks_metrics(err_images, auc_threshold, images_filter=[2,24,43,52,53,60,67,74,94,95,97,99,104,118,127,130,141,145,146,151,168,184,185,186,189,194,198,219,227,231,234,239,244,245,253,254,265,274,281,291,318,327,346,351,365,373,377,379,385,388,392,393,395,406,424,427,429,436,437,438,439,441,446,452,454,465,466,475,479,481,496,504,530,532,536,538,541,542,544,558,560,573,575,585,586,588,589,590,596,599,604,619,633,635,661,666,670,671,673,676,677,678,679,687,691,695,699,717,720,721,729,734,740,743,749,759,765,788,792,794,795,797,810,817,823,824,831,832,833,841,842,847,868,877,891,892,897,901,906,908,927,943,947,949,953,960,970,972,973,976,986,989,1006,1012,1017,1024,1026,1039,1045,1055,1061,1062,1064,1070,1074,1085,1091,1104,1112,1119,1122,1135,1156,1166,1176,1178,1179,1183,1187,1190,1195,1205,1207,1214,1215,1223,1227,1230,1233,1234,1236,1253,1255,1260,1262,1267,1270,1277,1279,1280,1283,1284,1288,1295,1302,1307,1310,1314,1326,1335,1341,1343,1344,1351,1369,1386,1393,1399,1402,1405,1412,1430,1463,1465,1476,1479,1483,1484,1496,1508,1514,1523,1525,1536,1537,1572,1577,1579,1585,1613,1626,1629,1635,1647,1648,1652,1653,1659,1662,1667,1670,1672,1684,1685,1692,1697,1698,1700,1704,1710,1713,1722,1735,1748,1762,1767,1778,1790,1794,1796,1805,1806,1808,1812,1815,1818,1829,1835,1837,1838,1850,1851,1854,1857,1860,1861,1862,1868,1889,1892,1902,1911,1912,1917,1932,1939,1944,1945,1947,1967,1989,1993,1995])  # 303 images
                 mean_by_image = metric_by_image(err_images, 'mean')[:, np.newaxis]
                 draw_cumulative_curve(mean_by_image, ['Our method'], auc_threshold, database)
-                draw_histogram([np.mean(err_landmarks[key]) for key in err_landmarks.keys()], err_landmarks.keys())
+                draw_histogram([np.mean(err_landmarks[key]) for key in list(err_landmarks.keys())], list(err_landmarks.keys()))
         else:
             print('Empty object alignment results')
     else:

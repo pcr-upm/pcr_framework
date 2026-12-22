@@ -178,7 +178,7 @@ def contours2mask(height, width, contours, labels, mapping):
         for idx in range(len(np_contours)):
             np_contours[idx] = contours[idx]
         np_labels = np.array(labels)
-        for key, val in mapping.items():
+        for key, val in list(mapping.items()):
             cv2.drawContours(mask, np_contours[np_labels == key], -1, val, cv2.FILLED)
     mask = mask.astype(np.uint8)
     # # Draw contours using random colors

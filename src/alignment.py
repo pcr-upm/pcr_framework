@@ -55,7 +55,7 @@ class Alignment(Component):
             import itertools
             a, b = itertools.tee(iterable)
             next(b, None)
-            return zip(a, b)
+            return list(zip(a, b))
 
         axis = np.eye(3)
         ann_order = [(img_ann.filename, img_ann.tile) for img_ann in ann.images]  # keep order among 'ann' and 'pred'
@@ -88,14 +88,14 @@ class Alignment(Component):
                         # skeleton.extend([[Pf.LEYE, Pf.REYE], [Pb.LSHOULDER, Pb.RSHOULDER], [Pb.LHIP, Pb.RHIP], [Pb.LHIP, Pb.LSHOULDER, Pf.LEAR], [Pb.RHIP, Pb.RSHOULDER, Pf.REAR]])  # coco
                         for part in skeleton:
                             for part_org, part_dst in pairwise(part):
-                                if part_org.value not in obj.landmarks[lps[type(part_org)].value].keys() or part_dst.value not in obj.landmarks[lps[type(part_dst)].value].keys() or obj.landmarks[lps[type(part_org)].value][part_org.value] == [] or obj.landmarks[lps[type(part_dst)].value][part_dst.value] == []:
+                                if part_org.value not in list(obj.landmarks[lps[type(part_org)].value].keys()) or part_dst.value not in list(obj.landmarks[lps[type(part_dst)].value].keys()) or obj.landmarks[lps[type(part_org)].value][part_org.value] == [] or obj.landmarks[lps[type(part_dst)].value][part_dst.value] == []:
                                     continue
                                 # Connection between parts using the last index of each part
                                 org, dst = obj.landmarks[lps[type(part_org)].value][part_org.value][-1], obj.landmarks[lps[type(part_dst)].value][part_dst.value][-1]
                                 color = ((0,122,255) if (org.visible and dst.visible) else (0,0,255)) if objs_idx == 0 else ((0,255,0) if (org.visible and dst.visible) else (255,0,0))
                                 viewer.line(img_pred, (int(round(org.pos[0])), int(round(org.pos[1]))), (int(round(dst.pos[0])), int(round(dst.pos[1]))), color, int(round(thickness*0.5)))
                     # Draw landmarks with a black border
-                    for lnds in [landmarks for lps in obj.landmarks.values() for landmarks in lps.values()]:
+                    for lnds in [landmarks for lps in list(obj.landmarks.values()) for landmarks in list(lps.values())]:
                         for org, dst in pairwise(lnds):
                             color = ((0,122,255) if (org.visible and dst.visible) else (0,0,255)) if objs_idx == 0 else ((0,255,0) if (org.visible and dst.visible) else (255,0,0))
                             viewer.line(img_pred, (int(round(org.pos[0])), int(round(org.pos[1]))), (int(round(dst.pos[0])), int(round(dst.pos[1]))), color, int(round(thickness*0.5)))
@@ -114,8 +114,8 @@ class Alignment(Component):
                 for obj in objs_val:
                     if not isinstance(obj, PersonObject):
                         continue
-                    landmarks = map(str, [';'.join(map(str, [lnd.label, ';'.join(map(str, lnd.pos)), lnd.visible, lnd.confidence])) for lnds in [landmarks for lps in obj.landmarks.values() for landmarks in lps.values()] for lnd in lnds])
-                    num_landmarks = len([lnd for lnds in [landmarks for lps in obj.landmarks.values() for landmarks in lps.values()] for lnd in lnds])
+                    landmarks = list(map(str, [';'.join(map(str, [lnd.label, ';'.join(map(str, lnd.pos)), lnd.visible, lnd.confidence])) for lnds in [landmarks for lps in list(obj.landmarks.values()) for landmarks in list(lps.values())] for lnd in lnds]))
+                    num_landmarks = len([lnd for lnds in [landmarks for lps in list(obj.landmarks.values()) for landmarks in list(lps.values())] for lnd in lnds])
                     fs.write(';' + str(obj.id) + ';' + str(obj.bb) + ';' + str(obj.headpose.tolist() if hasattr(obj, 'headpose') else Rotation.from_euler('YXZ', [-1, -1, -1], degrees=True).as_matrix().tolist()) + ';' + str(num_landmarks))
                     if num_landmarks > 0:
                         fs.write(';' + ';'.join(landmarks))
@@ -133,7 +133,7 @@ class Alignment(Component):
             for obj in img_pred.objects:
                 if not isinstance(obj, PersonObject):
                     continue
-                landmarks = list(map(dict, [dict({'label': int(lnd.label), 'pos': list(map(float, lnd.pos)), 'visible': bool(lnd.visible), 'confidence': float(lnd.confidence)}) for lnds in [landmarks for lps in obj.landmarks.values() for landmarks in lps.values()] for lnd in lnds]))
+                landmarks = list(map(dict, [dict({'label': int(lnd.label), 'pos': list(map(float, lnd.pos)), 'visible': bool(lnd.visible), 'confidence': float(lnd.confidence)}) for lnds in [landmarks for lps in list(obj.landmarks.values()) for landmarks in list(lps.values())] for lnd in lnds]))
                 output_json['annotations'].append(dict({'id': str(obj.id), 'image_id': img_idx, 'bbox': list(map(float, [obj.bb[0], obj.bb[1], obj.bb[2]-obj.bb[0], obj.bb[3]-obj.bb[1]])), 'pose': list(map(float, Rotation.from_matrix(obj.headpose).as_euler('YXZ', degrees=True) if hasattr(obj, 'headpose') else [-1, -1, -1])), 'landmarks': landmarks, 'iscrowd': int(len(img_pred.objects) > 1)}))
             output_json['mapping'].append(dict({str(lp.value): list(map(int, parts[lp])) for lp in parts}))
             # Save COCO annotation file

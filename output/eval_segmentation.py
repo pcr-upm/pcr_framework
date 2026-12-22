@@ -26,7 +26,7 @@ def parse_file(input_file):
     results, categories = dict(), set()
     with open(input_file) as ifs:
         lines = ifs.readlines()
-        for i in tqdm(range(len(lines)), file=sys.stdout):
+        for i in tqdm(list(range(len(lines))), file=sys.stdout):
             line = lines[i].strip()  # remove last newline
             parts = line.split(';')
             if int(parts.pop(0)) != 2:
@@ -79,11 +79,11 @@ def main():
     print(parser.format_usage())
     if os.path.exists(input_file):
         results, categories = parse_file(input_file)
-        mapping = dict(zip(categories, range(len(categories))))
+        mapping = dict(list(zip(categories, list(range(len(categories))))))
         if args.background:
             mapping['Background'] = 255
         cm = np.zeros((len(mapping), len(mapping)), dtype=np.int64)
-        for filename, result in tqdm(results.items(), file=sys.stdout):
+        for filename, result in tqdm(list(results.items()), file=sys.stdout):
             width, height = Image.open(filename).size
             ann_contours = [geometry2numpy(ann[0][0])[0] for ann in result.annotation]
             ann_labels = [ann[1][0] for ann in result.annotation]

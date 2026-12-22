@@ -21,7 +21,7 @@ def parse_file(input_file):
     categories = set()
     with open(input_file) as ifs:
         lines = ifs.readlines()
-        for i in tqdm(range(len(lines)), file=sys.stdout):
+        for i in tqdm(list(range(len(lines))), file=sys.stdout):
             line = lines[i].strip()  # remove last newline
             parts = line.split(';')
             if int(parts.pop(0)) != 4:
@@ -60,8 +60,8 @@ def main():
         if bool(results):
             # Compute the confusion matrix
             y_true, y_pred = [], []
-            for keyname in results.keys():
-                for identifier in results[keyname].keys():
+            for keyname in list(results.keys()):
+                for identifier in list(results[keyname].keys()):
                     y_true.append(results[keyname][identifier]['annotation'])
                     y_pred.append(results[keyname][identifier]['prediction'])
             cm = confusion_matrix(y_true, y_pred, labels=categories)

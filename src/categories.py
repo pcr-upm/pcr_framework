@@ -18,7 +18,7 @@ class Taxonomy(type):
     """
     def __init__(cls, name, bases, namespace):
         super().__init__(name, bases, namespace)
-        for key, value in namespace.items():
+        for key, value in list(namespace.items()):
             if key.isupper() and isinstance(value, str):
                 setattr(cls, key, Label(value))
 

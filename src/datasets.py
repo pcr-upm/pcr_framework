@@ -177,7 +177,7 @@ class Agora(Database):
             obj.id = int(line[(2*idx_obj)+2])
             landmarks = np.array(json.loads(line[(2*idx_obj)+3]), dtype=float).reshape(-1, 3)  # (127, 3)
             skeleton, hands, face = landmarks[:25], landmarks[25:56], landmarks[56:]
-            for lp, label in ((lp, label) for lp, labels in self._landmarks.items() for label in labels):
+            for lp, label in ((lp, label) for lp, labels in list(self._landmarks.items()) for label in labels):
                 idx_lnd = indices.index(label)
                 pos = (int(skeleton[idx_lnd][0]), int(skeleton[idx_lnd][1]))
                 vis = int(skeleton[idx_lnd][2])
@@ -208,7 +208,7 @@ class PTS68(Database):
         obj.bb = (float(line[1]), float(line[2]), float(line[3]), float(line[4]))
         obj.add_category(GenericCategory(self._categories[0]))
         indices = [101, 102, 103, 104, 105, 106, 107, 108, 24, 110, 111, 112, 113, 114, 115, 116, 117, 1, 119, 2, 121, 3, 4, 124, 5, 126, 6, 128, 129, 130, 17, 16, 133, 134, 135, 18, 7, 138, 139, 8, 141, 142, 11, 144, 145, 12, 147, 148, 20, 150, 151, 22, 153, 154, 21, 156, 157, 23, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168]
-        for lp, label in ((lp, label) for lp, labels in self._landmarks.items() for label in labels):
+        for lp, label in ((lp, label) for lp, labels in list(self._landmarks.items()) for label in labels):
             idx_lnd = indices.index(label)
             pos = (float(line[(2*idx_lnd)+5]), float(line[(2*idx_lnd)+6]))
             obj.add_landmark(GenericLandmark(label, lp, pos, True), lps[type(lp)])
@@ -243,7 +243,7 @@ class COFW(Database):
         obj.bb = (float(line[1]), float(line[2]), float(line[1])+float(line[3]), float(line[2])+float(line[4]))
         obj.add_category(GenericCategory(self._categories[0]))
         indices = [1, 6, 3, 4, 101, 102, 103, 104, 7, 12, 8, 11, 9, 10, 13, 14, 105, 106, 16, 18, 17, 107, 20, 21, 22, 108, 109, 23, 24]
-        for lp, label in ((lp, label) for lp, labels in self._landmarks.items() for label in labels):
+        for lp, label in ((lp, label) for lp, labels in list(self._landmarks.items()) for label in labels):
             idx_lnd = indices.index(label)
             pos = (float(line[(3*idx_lnd)+5]), float(line[(3*idx_lnd)+6]))
             vis = float(line[(3*idx_lnd)+7]) == 0.0
@@ -321,7 +321,7 @@ class WFLW(Database):
             obj.bb = (int(x), int(y), int(x)+int(w), int(y)+int(h))
             obj.add_category(GenericCategory(self._categories[0]))
             pose, expression, illumination, makeup, occlusion, blur = line[6], line[7], line[8], line[9], line[10], line[11]
-            for lp, label in ((lp, label) for lp, labels in self._landmarks.items() for label in labels):
+            for lp, label in ((lp, label) for lp, labels in list(self._landmarks.items()) for label in labels):
                 idx_lnd = indices.index(label)
                 pos = (float(line[12+(idx_lnd*2)]), float(line[13+(idx_lnd*2)]))
                 obj.add_landmark(GenericLandmark(label, lp, pos, True), lps[type(lp)])
@@ -353,11 +353,11 @@ class CatHeads(Database):
         image.tile = np.array([0, 0, width, height])
         obj = PersonObject()
         obj.add_category(GenericCategory(self._categories[0]))
-        for lp, label in ((lp, label) for lp, labels in self._landmarks.items() for label in labels):
+        for lp, label in ((lp, label) for lp, labels in list(self._landmarks.items()) for label in labels):
             idx_lnd = list(self._landmarks.values()).index(label)
             pos = (int(line[2+(idx_lnd*2)]), int(line[3+(idx_lnd*2)]))
             obj.add_landmark(GenericLandmark(label, lp, pos, True), lps[type(lp)])
-        obj.bb = cv2.boundingRect(np.array([[pt.pos for pt in list(itertools.chain.from_iterable(obj.landmarks[Pl.FACE.value].values()))]]).astype(int))
+        obj.bb = cv2.boundingRect(np.array([[pt.pos for pt in list(itertools.chain.from_iterable(list(obj.landmarks[Pl.FACE.value].values())))]]).astype(int))
         obj.bb = (obj.bb[0], obj.bb[1], obj.bb[0]+obj.bb[2], obj.bb[1]+obj.bb[3])
         image.add_object(obj)
         seq.add_image(image)
@@ -393,11 +393,11 @@ class FaceSynthetics(Database):
         obj = DiffusionObject()
         obj.add_category(GenericCategory(self._categories[0]))
         indices = [101, 102, 103, 104, 105, 106, 107, 108, 24, 110, 111, 112, 113, 114, 115, 116, 117, 1, 119, 2, 121, 3, 4, 124, 5, 126, 6, 128, 129, 130, 17, 16, 133, 134, 135, 18, 7, 138, 139, 8, 141, 142, 11, 144, 145, 12, 147, 148, 20, 150, 151, 22, 153, 154, 21, 156, 157, 23, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170]
-        for lp, label in ((lp, label) for lp, labels in self._landmarks.items() for label in labels):
+        for lp, label in ((lp, label) for lp, labels in list(self._landmarks.items()) for label in labels):
             idx_lnd = indices.index(label)
             pos = (float(line[(2*idx_lnd)+3]), float(line[(2*idx_lnd)+4])) if source is Sources.TXT else tuple(map(float, line['landmarks'].splitlines()[idx_lnd].split()))
             obj.add_landmark(GenericLandmark(label, lp, pos, True), lps[type(lp)])
-        obj.bb = cv2.boundingRect(np.array([[pt.pos for pt in list(itertools.chain.from_iterable(obj.landmarks[Pl.FACE.value].values()))]]).astype(int))
+        obj.bb = cv2.boundingRect(np.array([[pt.pos for pt in list(itertools.chain.from_iterable(list(obj.landmarks[Pl.FACE.value].values())))]]).astype(int))
         obj.bb = (obj.bb[0], obj.bb[1], obj.bb[0]+obj.bb[2], obj.bb[1]+obj.bb[3])
         # dirname = path + 'landmarks/'
         # Path(dirname).mkdir(parents=True, exist_ok=True)
@@ -438,7 +438,7 @@ class DAD(Database):
             flame_vertices3d_world_homo = np.transpose(np.matmul(model_view_matrix, np.transpose(flame_vertices3d_homo)))
             flame_vertices2d_homo = np.transpose(np.matmul(projection_matrix, np.transpose(flame_vertices3d_world_homo)))
             flame_vertices2d = flame_vertices2d_homo[:, :2] / flame_vertices2d_homo[:, [3]]
-            for lp, label in ((lp, label) for lp, labels in self._landmarks.items() for label in labels):
+            for lp, label in ((lp, label) for lp, labels in list(self._landmarks.items()) for label in labels):
                 pos = (float(flame_vertices2d[label, 0]), height-float(flame_vertices2d[label, 1]))
                 obj.add_landmark(GenericLandmark(label, lp, pos, True), lps[type(lp)])
         # if len(line) != 8:  # train, test
@@ -449,7 +449,7 @@ class DAD(Database):
         #     obj.add_category(GenericCategory({True: 'Occlusion', False: 'No occlusion'}[bool(line[len(line)-3])]))
         #     obj.add_category(GenericCategory({0: 'Front', 1: 'Sided', 2: 'Atypical'}[int(line[len(line)-2])]))
         #     obj.add_category(GenericCategory({True: 'Light', False: 'No light'}[bool(line[len(line)-1])]))
-        obj.bb = cv2.boundingRect(np.array([[pt.pos for pt in list(itertools.chain.from_iterable(obj.landmarks[Pl.FACE.value].values()))]]).astype(int))
+        obj.bb = cv2.boundingRect(np.array([[pt.pos for pt in list(itertools.chain.from_iterable(list(obj.landmarks[Pl.FACE.value].values())))]]).astype(int))
         obj.bb = (obj.bb[0], obj.bb[1], obj.bb[0]+obj.bb[2], obj.bb[1]+obj.bb[3])
         # dirname = path + 'landmarks/'
         # Path(dirname).mkdir(parents=True, exist_ok=True)
@@ -491,11 +491,11 @@ class AFLW2000(Database):
             else:
                 lnds = line['landmarks_68_3d_xy_normalized'].numpy()
             lnds *= np.array([width, height])
-        for lp, label in ((lp, label) for lp, labels in self._landmarks.items() for label in labels):
+        for lp, label in ((lp, label) for lp, labels in list(self._landmarks.items()) for label in labels):
             idx_lnd = indices.index(label)
             pos = (int(round(float(lnds[idx_lnd][0]))), int(round(float(lnds[idx_lnd][1]))))
             obj.add_landmark(GenericLandmark(label, lp, pos, True), lps[type(lp)])
-        obj.bb = cv2.boundingRect(np.array([[pt.pos for pt in list(itertools.chain.from_iterable(obj.landmarks[Pl.FACE.value].values()))]]).astype(int))
+        obj.bb = cv2.boundingRect(np.array([[pt.pos for pt in list(itertools.chain.from_iterable(list(obj.landmarks[Pl.FACE.value].values())))]]).astype(int))
         obj.bb = (obj.bb[0], obj.bb[1], obj.bb[0]+obj.bb[2], obj.bb[1]+obj.bb[3])
         # dirname = path + 'landmarks/'
         # Path(dirname).mkdir(parents=True, exist_ok=True)
@@ -595,14 +595,14 @@ class RAF(Database):
         image.tile = np.array([0, 0, width, height])
         obj = PersonObject()
         obj.bb = (int(round(float(line[1]))), int(round(float(line[2]))), int(round(float(line[3]))), int(round(float(line[4]))))
-        for lp, label in ((lp, label) for lp, labels in self._landmarks.items() for label in labels):
+        for lp, label in ((lp, label) for lp, labels in list(self._landmarks.items()) for label in labels):
             idx_lnd = list(self._landmarks.values()).index(label)
             pos = (float(line[5+(idx_lnd*2)]), float(line[6+(idx_lnd*2)]))
             obj.add_landmark(GenericLandmark(label, lp, pos, True), lps[type(lp)])
         # obj.add_category(GenericCategory({0: 'Male', 1: 'Female', 2: 'Unsure'}[int(line[7+(len(self._landmarks.items())*2)])]))
         # obj.add_category(GenericCategory({0: 'Caucasian', 1: 'African-American', 2: 'Asian'}[int(line[8+(len(self._landmarks.items())*2)])]))
         # obj.add_category(GenericCategory({0: '0-3', 1: '4-19', 2: '20-39', 3: '40-69', 4: '70+'}[int(line[9+(len(self._landmarks.items())*2)])]))
-        obj.add_category(GenericCategory(self._categories[int(line[10+(len(self._landmarks.items())*2)])]))
+        obj.add_category(GenericCategory(self._categories[int(line[10+(len(list(self._landmarks.items()))*2)])]))
         image.add_object(obj)
         seq.add_image(image)
         return seq
@@ -626,11 +626,11 @@ class AffectNet(Database):
         obj = PersonObject()
         obj.headpose = Rotation.from_euler('YXZ', [-float(line[1]), float(line[2]), float(line[3])], degrees=True).as_matrix()
         indices = [101, 102, 103, 104, 105, 106, 107, 108, 24, 110, 111, 112, 113, 114, 115, 116, 117, 1, 119, 2, 121, 3, 4, 124, 5, 126, 6, 128, 129, 130, 17, 16, 133, 134, 135, 18, 7, 138, 139, 8, 141, 142, 11, 144, 145, 12, 147, 148, 20, 150, 151, 22, 153, 154, 21, 156, 157, 23, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168]
-        for lp, label in ((lp, label) for lp, labels in self._landmarks.items() for label in labels):
+        for lp, label in ((lp, label) for lp, labels in list(self._landmarks.items()) for label in labels):
             idx_lnd = indices.index(label)
             pos = (float(line[5+(idx_lnd*2)]), float(line[6+(idx_lnd*2)]))
             obj.add_landmark(GenericLandmark(label, lp, pos, True), lps[type(lp)])
-        obj.bb = cv2.boundingRect(np.array([[pt.pos for pt in list(itertools.chain.from_iterable(obj.landmarks[Pl.FACE.value].values()))]]).astype(int))
+        obj.bb = cv2.boundingRect(np.array([[pt.pos for pt in list(itertools.chain.from_iterable(list(obj.landmarks[Pl.FACE.value].values())))]]).astype(int))
         obj.bb = (obj.bb[0], obj.bb[1], obj.bb[0]+obj.bb[2], obj.bb[1]+obj.bb[3])
         # obj.add_category(GenericCategory({0: 'Female', 1: 'Male'}[int(line[7+(len(indices)*2)])]))
         # obj.add_category(GenericCategory({0: 'Asian', 1: 'Indian', 2: 'Black', 3: 'White', 4: 'Middle-Eastern', 5: 'Latino-Hispanic'}[int(line[8+(len(indices)*2)])]))
@@ -749,7 +749,7 @@ class XView(Database):
             pts = line[(3*idx)+3].split(',')
             obj.bb = (int(pts[0]), int(pts[1]), int(pts[2]), int(pts[3]))
             cat = int(line[(3*idx)+4])
-            if cat not in self._categories.keys():
+            if cat not in list(self._categories.keys()):
                 continue
             obj.add_category(GenericCategory(self._categories[cat]))
             image.add_object(obj)
@@ -891,7 +891,7 @@ class DRL(Database):
         width, height = Image.open(image.filename).size
         image.tile = np.array([0, 0, width, height])
         image.gsd = 0.13
-        for category in self._categories.keys():
+        for category in list(self._categories.keys()):
             txt_file = path + line[0][:-4] + '_' + category + '.samp'
             if not os.path.isfile(txt_file):
                 continue
@@ -1083,7 +1083,7 @@ class Cityscapes(Database):
         img = np.array(Image.open(sem_image.filename)).astype(np.int8)
         temp = img.copy()
         label_mapping = {0: -1, 1: -1, 2: -1, 3: -1, 4: -1, 5: -1, 6: -1, 7: 0, 8: 1, 9: -1, 10: -1, 11: 2, 12: 3, 13: 4, 14: -1, 15: -1, 16: -1, 17: 5, 18: -1, 19: 6, 20: 7, 21: 8, 22: 9, 23: 10, 24: 11, 25: 12, 26: 13, 27: 14, 28: 15, 29: -1, 30: -1, 31: 16, 32: 17, 33: 18}
-        for key, value in label_mapping.items():
+        for key, value in list(label_mapping.items()):
             img[temp == key] = value
         categories = list(np.unique(img))
         categories.remove(-1)
@@ -1267,7 +1267,7 @@ class Thumos(Database):
             cap.release()
         # Annotation files spell the class names without separators, e.g. 'CleanAndJerk'
         normalize = lambda text: re.sub(r'[^a-z0-9]', '', str(text).lower())
-        names = {normalize(cat): cat for cat in self._categories.values()}
+        names = {normalize(cat): cat for cat in list(self._categories.values())}
         for ann in anns:
             label = names.get(normalize(ann['label']), str(ann['label']))
             seq.add_action(TemporalCategory(segment=tuple(ann['segment']), label=label))
@@ -1305,7 +1305,7 @@ class ActivityNet(Database):
         # Normalize class names: remove spaces/separators and convert to lowercase for matching
         label_variants = {'Playing flauta': 'Playing flute', 'Playing guitarra': 'Playing guitar', 'Mooping floor': 'Mopping floor', 'Plataform diving': 'Platform diving', 'Playing rubik cube': 'Playing Rubik cube', 'Polishing forniture': 'Polishing furniture'}
         normalize = lambda text: re.sub(r'[^a-z0-9]', '', str(text).lower())
-        names = {normalize(cat): cat for cat in self._categories.values()}
+        names = {normalize(cat): cat for cat in list(self._categories.values())}
         for ann in info.get('annotations', []):
             # Apply variant mapping to handle typos/variations in the JSON
             annotation_label = ann['label']
@@ -1349,7 +1349,7 @@ class Attach(Database):
             cap.release()
         # Annotation files spell the labels as 'object__action__hand', e.g. 'board__hold__both'
         normalize = lambda text: re.sub(r'[^a-z0-9]', '', str(text).lower())
-        names = {normalize(cat): cat for cat in self._categories.values()}
+        names = {normalize(cat): cat for cat in list(self._categories.values())}
         for ann in info.get('annotations', []):
             label = names.get(normalize(ann['label']), str(ann['label']))
             seq.add_action(TemporalCategory(segment=tuple(ann['segment']), label=label))
@@ -1500,7 +1500,7 @@ class DF40(Database):
             npy = line[4+(frame_idx*3)]
             if npy:
                 landmarks = np.load(os.path.join(path, npy))
-                for lp, label in ((lp, label) for lp, labels in self._landmarks.items() for label in labels):
+                for lp, label in ((lp, label) for lp, labels in list(self._landmarks.items()) for label in labels):
                     idx_lnd = indices.index(label)
                     pos = (int(landmarks[idx_lnd][0]), int(landmarks[idx_lnd][1]))
                     obj.add_landmark(GenericLandmark(label, lp, pos, True), lps[type(lp)])
@@ -1530,7 +1530,7 @@ class Celeba(Database):
         bbox = np.array(line['bbox'], dtype=int)
         obj.bb = (bbox[0], bbox[1], bbox[0]+bbox[2], bbox[1]+bbox[3])
         landmarks = np.array(line['landmarks'], dtype=int).reshape(-1, 2)  # (5, 2)
-        for lp, label in ((lp, label) for lp, labels in self._landmarks.items() for label in labels):
+        for lp, label in ((lp, label) for lp, labels in list(self._landmarks.items()) for label in labels):
             idx_lnd = list(self._landmarks.values()).index(label)
             pos = (int(landmarks[idx_lnd][0]), int(landmarks[idx_lnd][1]))
             obj.add_landmark(GenericLandmark(label, lp, pos, True), lps[type(lp)])

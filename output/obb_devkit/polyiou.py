@@ -87,7 +87,7 @@ class SwigPyIterator:
     def copy(self):
         return _polyiou.SwigPyIterator_copy(self)
 
-    def next(self):
+    def __next__(self):
         return _polyiou.SwigPyIterator_next(self)
 
     def __next__(self):
@@ -131,7 +131,7 @@ class VectorDouble:
     def __iter__(self):
         return self.iterator()
 
-    def __nonzero__(self):
+    def __bool__(self):
         return _polyiou.VectorDouble___nonzero__(self)
 
     def __bool__(self):

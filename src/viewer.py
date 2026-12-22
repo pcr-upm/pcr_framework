@@ -134,7 +134,7 @@ class Viewer:
         filename = str(uuid.uuid4())
         output_file = f'{path}{filename}.{format}'
         # Get dimensions from first frame (ff) and validate all frames
-        ff_key = next(iter(self._geoimages.keys()))
+        ff_key = next(iter(list(self._geoimages.keys())))
         expected_shape = self._geoimages[ff_key].img.shape
         for key in self._geoimages:
             frame_shape = self._geoimages[key].img.shape

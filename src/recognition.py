@@ -74,11 +74,11 @@ class Recognition(Component):
 
         datasets = [subclass().get_names() for subclass in Database.__subclasses__()]
         categories = Database.__subclasses__()[next((idx for idx, subset in enumerate(datasets) if self.database in subset), None)]().get_categories()
-        names = list([cat for cat in categories.values()])
+        names = list([cat for cat in list(categories.values())])
         colors = Database.__subclasses__()[next((idx for idx, subset in enumerate(datasets) if self.database in subset), None)]().get_colors()
-        drawing = dict(zip(names, colors))
+        drawing = dict(list(zip(names, colors)))
         self.detector.show(viewer, ann, pred)
-        for idx, seq, img in itertools.chain.from_iterable(zip(((0, ann, img) for img in ann.images), ((1, pred, img) for img in pred.images))):
+        for idx, seq, img in itertools.chain.from_iterable(list(zip(((0, ann, img) for img in ann.images), ((1, pred, img) for img in pred.images)))):
             # Image classification
             for obj in img.objects:
                 draw_categories(viewer, img, names, drawing, idx, obj.categories, obj.bb)
@@ -105,7 +105,7 @@ class Recognition(Component):
     def save(self, dirname, pred):
         datasets = [subclass().get_names() for subclass in Database.__subclasses__()]
         categories = Database.__subclasses__()[next((idx for idx, subset in enumerate(datasets) if self.database in subset), None)]().get_categories()
-        names = list([cat for cat in categories.values()])
+        names = list([cat for cat in list(categories.values())])
         for img_pred in pred.images:
             # Create a blank json that matched the labeler provided jsons with default values
             output_json = dict({'images': [], 'annotations': [], 'categories': []})

@@ -84,7 +84,7 @@ def parse_file(input_file):
     categories = set()
     with open(input_file) as ifs:
         lines = ifs.readlines()
-        for i in tqdm(range(len(lines)), file=sys.stdout):
+        for i in tqdm(list(range(len(lines))), file=sys.stdout):
             line = lines[i].strip()  # remove last newline
             parts = line.split(';')
             if int(parts.pop(0)) != 1:
@@ -143,7 +143,7 @@ def main():
                     for keyname in predictions:
                         # Sort 'cls' predictions by confidence for each file
                         pred_hbbs, pred_obbs, pred_confidences = [], [], []
-                        if cls in predictions[keyname].keys():
+                        if cls in list(predictions[keyname].keys()):
                             for idx in range(len(predictions[keyname][cls]['bbox'])):
                                 pred_hbbs.append(predictions[keyname][cls]['bbox'][idx])
                                 pred_obbs.append(predictions[keyname][cls]['obb'][idx])
@@ -154,7 +154,7 @@ def main():
                         pred_hbbs, pred_obbs = np.array(pred_hbbs).astype(float), np.array(pred_obbs).astype(float)
                         # Define 'cls' annotations for each file
                         anno_hbbs, anno_obbs = [], []
-                        if cls in annotations[keyname].keys():
+                        if cls in list(annotations[keyname].keys()):
                             anno_hbbs = annotations[keyname][cls]['bbox']
                             anno_obbs = annotations[keyname][cls]['obb']
                         anno_hbbs, anno_obbs = np.array(anno_hbbs).astype(float), np.array(anno_obbs).astype(float)
@@ -180,7 +180,7 @@ def main():
                         y_true += [cls] * len(anno_indices)
                         y_pred += [default_cls] * len(anno_indices)
                 # Compute AP metric
-                print('IoU threshold:', threshold)
+                print(('IoU threshold:', threshold))
                 y_true, y_pred = np.array(y_true), np.array(y_pred)
                 precision_list, recall_list, ap_list = [], [], []
                 for cls in categories:

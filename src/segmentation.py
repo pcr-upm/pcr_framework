@@ -47,11 +47,11 @@ class Segmentation(Component):
     def show(self, viewer, ann, pred):
         datasets = [subclass().get_names() for subclass in Database.__subclasses__()]
         categories = Database.__subclasses__()[next((idx for idx, subset in enumerate(datasets) if self.database in subset), None)]().get_categories()
-        names = list([cat for cat in categories.values()])
+        names = list([cat for cat in list(categories.values())])
         colors = Database.__subclasses__()[next((idx for idx, subset in enumerate(datasets) if self.database in subset), None)]().get_colors()
-        mapping = dict(zip(names, range(len(names))))
-        drawing = dict(zip(range(len(names)), colors))
-        for img_idx, img in itertools.chain.from_iterable(zip(((0, img) for img in ann.images), ((1, img) for img in pred.images))):
+        mapping = dict(list(zip(names, list(range(len(names))))))
+        drawing = dict(list(zip(list(range(len(names))), colors)))
+        for img_idx, img in itertools.chain.from_iterable(list(zip(((0, img) for img in ann.images), ((1, img) for img in pred.images)))):
             # mapping['Background'] = 255
             # drawing[255] = (255, 255, 255)
             # import matplotlib.pyplot as plt
@@ -100,7 +100,7 @@ class Segmentation(Component):
             for idx in range(len(np_contours)):
                 np_contours[idx] = contours[idx]
             np_labels = np.array(labels)
-            for key, val in mapping.items():
+            for key, val in list(mapping.items()):
                 if img_idx == 0:
                     cv2.drawContours(image, np_contours[np_labels == key], -1, drawing[val], thickness=1)
                 else:
@@ -128,7 +128,7 @@ class Segmentation(Component):
         import json
         datasets = [subclass().get_names() for subclass in Database.__subclasses__()]
         categories = Database.__subclasses__()[next((idx for idx, subset in enumerate(datasets) if self.database in subset), None)]().get_categories()
-        names = list([cat for cat in categories.values()])
+        names = list([cat for cat in list(categories.values())])
         for img_pred in pred.images:
             # Create a blank json that matched the labeler provided jsons with default values
             output_json = dict({'images': [], 'annotations': [], 'categories': []})
